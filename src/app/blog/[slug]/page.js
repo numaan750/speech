@@ -2,11 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import BlogPost from "@/components/BlogPost";
-import {
-  getBlogPost,
-  getBlogPostSummary,
-  getBlogPosts,
-} from "@/lib/blogs";
+import { getBlogPostPageData } from "@/lib/blogs";
 
 export const instant = false;
 
@@ -21,8 +17,8 @@ export async function generateMetadata({ params }) {
   }
 
   try {
-    const posts = await getBlogPosts();
-    const post = getBlogPost(posts, slug);
+    const data = await getBlogPostPageData(slug);
+    const post = data?.post;
 
     if (!post) {
       return { title: "Article not found | Text To Speech Blog" };
@@ -146,27 +142,19 @@ async function BlogPostContent({ params }) {
     notFound();
   }
 
-  let posts;
+  let data;
   try {
-    posts = await getBlogPosts();
+    data = await getBlogPostPageData(slug);
   } catch (error) {
     console.error("Could not load Text To Speech article:", error);
     return <BlogUnavailable />;
   }
 
-  const post = getBlogPost(posts, slug);
-  if (!post) {
+  if (!data) {
     notFound();
   }
 
-  const relatedPosts = posts
-    .filter((item) => item.slug !== post.slug)
-    .slice(0, 3)
-    .map(getBlogPostSummary);
-
-  return (
-    <BlogPost key={post.slug} post={post} relatedPosts={relatedPosts} />
-  );
+  return <BlogPost key={data.post.slug} post={data.post} relatedPosts={data.relatedPosts} />;
 }
 
 export default function BlogPostPage({ params }) {

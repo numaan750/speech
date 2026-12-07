@@ -416,7 +416,7 @@ function normalizePost(record, websiteOrigin) {
 }
 
 export async function getBlogPosts() {
-  "use cache";
+  "use cache: remote";
 
   cacheLife({ stale: 300, revalidate: 3600, expire: 86400 });
   cacheTag(BLOG_POSTS_CACHE_TAG);
@@ -436,7 +436,11 @@ export async function getBlogPosts() {
     try {
       response = await fetch(requestUrl, {
         method: "GET",
-        cache: "no-store",
+        cache: "force-cache",
+        next: {
+          revalidate: 3600,
+          tags: [BLOG_POSTS_CACHE_TAG],
+        },
         signal: AbortSignal.timeout(15000),
         headers: {
           Accept: "application/json",
@@ -546,4 +550,25 @@ export function getBlogPostSummary(post) {
     imageWidth: post.imageWidth,
     imageHeight: post.imageHeight,
   };
+}
+
+export async function getBlogPostPageData(slug) {
+  "use cache: remote";
+
+  cacheLife({ stale: 300, revalidate: 3600, expire: 86400 });
+  cacheTag(BLOG_POSTS_CACHE_TAG);
+
+  const posts = await getBlogPosts();
+  const post = getBlogPost(posts, slug);
+
+  if (!post) {
+    return null;
+  }
+
+  const relatedPosts = posts
+    .filter((item) => item.slug !== post.slug)
+    .slice(0, 3)
+    .map(getBlogPostSummary);
+
+  return { post, relatedPosts };
 }
