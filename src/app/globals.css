@@ -1,0 +1,147 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-inter);
+}
+
+body {
+  font-family: var(--font-inter), sans-serif;
+}
+
+html,
+body {
+  background-color: #FBFFEE;
+}
+
+.mycontainer {
+  width: min(90%, 90rem);
+  max-width: 1440px;
+  margin: auto;
+  box-sizing: border-box;
+}
+
+.blog-content {
+  overflow-wrap: anywhere;
+  color: #33312c;
+  font-size: 1rem;
+  line-height: 1.8;
+}
+
+.blog-content > * + * {
+  margin-top: 1.25rem;
+}
+
+.blog-content h2,
+.blog-content h3,
+.blog-content h4,
+.blog-content h5,
+.blog-content h6 {
+  scroll-margin-top: 7rem;
+  color: #1e1e1e;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.blog-content h2 {
+  margin-top: 2.5rem;
+  font-size: clamp(1.5rem, 4vw, 2rem);
+}
+
+.blog-content h3 {
+  margin-top: 2rem;
+  font-size: clamp(1.25rem, 3vw, 1.5rem);
+}
+
+.blog-content h4,
+.blog-content h5,
+.blog-content h6 {
+  margin-top: 1.5rem;
+  font-size: 1.125rem;
+}
+
+.blog-content a {
+  color: #8a5a00;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.blog-content ul,
+.blog-content ol {
+  padding-left: 1.5rem;
+}
+
+.blog-content ul {
+  list-style: disc;
+}
+
+.blog-content ol {
+  list-style: decimal;
+}
+
+.blog-content li + li {
+  margin-top: 0.5rem;
+}
+
+.blog-content img,
+.blog-content video,
+.blog-content iframe {
+  max-width: 100%;
+  border-radius: 1rem;
+}
+
+.blog-content iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+}
+
+.blog-content blockquote {
+  border-left: 4px solid #fdc425;
+  padding: 0.75rem 1rem;
+  background: #fff9e6;
+}
+
+.blog-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid rgb(253 196 37 / 40%);
+  border-radius: 0.75rem;
+}
+
+.blog-content table {
+  width: 100%;
+  min-width: 32rem;
+  border-collapse: collapse;
+}
+
+.blog-content th,
+.blog-content td {
+  border-bottom: 1px solid rgb(253 196 37 / 30%);
+  padding: 0.75rem;
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.blog-content th {
+  background: #fff3c4;
+  color: #1e1e1e;
+  font-weight: 700;
+}
+
+.blog-content pre {
+  max-width: 100%;
+  overflow-x: auto;
+  border-radius: 0.75rem;
+  background: #1e1e1e;
+  padding: 1rem;
+  color: white;
+}
+
+.blog-content code {
+  overflow-wrap: anywhere;
+}
+
+.blog-content pre code {
+  overflow-wrap: normal;
+}
