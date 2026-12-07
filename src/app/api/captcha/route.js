@@ -1,14 +1,13 @@
-import sharp from "sharp";
 import { createCaptcha, verifyCaptcha } from "@/lib/captcha";
 
 export async function GET() {
   try {
     const challenge = createCaptcha();
-    const image = await sharp(Buffer.from(challenge.svg)).png().toBuffer();
+    const image = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(challenge.svg)}`;
 
     return Response.json({
       token: challenge.token,
-      image: `data:image/png;base64,${image.toString("base64")}`,
+      image,
     }, {
       headers: { "Cache-Control": "no-store" },
     });
