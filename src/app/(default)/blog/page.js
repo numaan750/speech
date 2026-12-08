@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import BlogListingCards from "@/components/BlogListingCards";
-import { getBlogPostSummary, getBlogPosts } from "@/lib/blogs";
+import { getBlogPostSummary, getBlogPostsResult } from "@/lib/blogs";
 
 export const metadata = {
   title: "Text To Speech Blog | Listening Tips & Guides",
@@ -74,12 +74,9 @@ function BlogMessage({ children, isError = false }) {
 
 async function BlogListing() {
   await connection();
-  let posts;
+  const result = await getBlogPostsResult();
 
-  try {
-    posts = await getBlogPosts();
-  } catch (error) {
-    console.error("Could not load Text To Speech blog articles:", error);
+  if (!result.available) {
     return (
       <main className="min-h-[60vh] w-full flex-1 bg-[#FBFFEE] pb-16 pt-28 md:pt-32">
         <div className="mycontainer">
@@ -90,6 +87,8 @@ async function BlogListing() {
       </main>
     );
   }
+
+  const posts = result.posts;
 
   return (
     <main className="min-h-[60vh] w-full flex-1 bg-[#FBFFEE] pb-16 pt-28 md:pt-32">

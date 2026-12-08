@@ -33,6 +33,14 @@ The same Gmail address receives the form submissions. Create a Google App Passwo
 
 Restart the development server after editing `.env`.
 
+Set the public production URL so canonical and social-sharing metadata resolve
+to the correct domain. Vercel deployments use the project production URL as a
+fallback when this value is omitted.
+
+```env
+NEXT_PUBLIC_SITE_URL=https://your-text-to-speech-domain.com
+```
+
 ## RankOnPilot blog integration
 
 The blog listing and article pages request published posts from RankOnPilot on the server. Set these four values in `.env` for this website:

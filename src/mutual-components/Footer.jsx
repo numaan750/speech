@@ -4,13 +4,14 @@ import HomeSectionLink from "./HomeSectionLink";
 import { FaApple } from "react-icons/fa";
 import { FaLinkedin, FaFacebookF, FaInstagram, FaYoutube, FaHeart } from "react-icons/fa";
 import { LuFileAudio } from "react-icons/lu";
+import logoImage from "../../public/Text-To-Speech.png";
 
 const links = [
-  { name: "Privacy Policy", href: "/privacy-policy" },
-  { name: "Terms & Conditions", href: "/terms-and-conditions" },
-  { name: "About Us", href: "/about" },
-  { name: "Blogs", href: "/blog" },
-  { name: "Contact Us", sectionId: "contact" },
+  { key: "privacy", href: "/privacy-policy" },
+  { key: "terms", href: "/terms-and-conditions" },
+  { key: "about", href: "/about" },
+  { key: "blog", href: "/blog" },
+  { key: "contact", sectionId: "contact" },
 ];
 
 const socials = [
@@ -20,7 +21,7 @@ const socials = [
   { name: "YouTube", icon: FaYoutube },
 ];
 
-export default function Footer() {
+export default function Footer({ content, homePath = "/" }) {
   return (
     <footer>
       {/* Download card: upar aadha white, neeche aadha cream */}
@@ -30,11 +31,10 @@ export default function Footer() {
         <div className="mycontainer relative">
           <div className="flex flex-col items-center rounded-[40px] bg-[#FFD971] px-6 py-10 text-center md:rounded-[64px] md:py-14">
             <h2 className="text-3xl font-extrabold sm:text-4xl lg:text-5xl">
-              Download the Text to Speech App
+              {content.ctaTitle}
             </h2>
             <p className="mt-4 max-w-3xl text-base sm:text-lg lg:text-xl">
-              Create and manage invoices anytime, anywhere with our powerful
-              mobile app. All your billing tools in one powerful mobile app.
+              {content.ctaBody}
             </p>
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
@@ -42,11 +42,11 @@ export default function Footer() {
                 href="https://apps.apple.com/pk/app/text-to-speech-narrova/id6755509921"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Download on the App Store"
+                aria-label={content.appAria}
                 className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-[#F9BF1D] to-[#E99B14] px-3 py-2 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-85 min-[400px]:px-5 sm:text-base"
               >
                 <FaApple aria-hidden="true" className="text-lg sm:text-xl" />
-                <span>Get The App</span>
+                <span>{content.ctaButton}</span>
               </Link>
             </div>
           </div>
@@ -59,13 +59,19 @@ export default function Footer() {
           {/* Logo */}
           <HomeSectionLink
             sectionId="home"
+            homePath={homePath}
             className="cursor-pointer"
           >
-            <Image src="/Text-To-Speech.png" alt="Text-To-Speech" width={70} height={70} />
+            <Image
+              src={logoImage}
+              alt={content.logoAlt}
+              className="h-[70px] w-[70px]"
+            />
           </HomeSectionLink>
           <h3 className="mt-4 text-[20px] font-extrabold sm:text-[24px]">
             <HomeSectionLink
               sectionId="home"
+              homePath={homePath}
               className="cursor-pointer transition-opacity hover:opacity-70"
             >
               Text To Speech
@@ -75,20 +81,21 @@ export default function Footer() {
           {/* Links */}
           <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-base font-bold sm:gap-x-12 sm:text-lg">
             {links.map((link) => (
-              <li key={link.name}>
+              <li key={link.key}>
                 {link.sectionId ? (
                   <HomeSectionLink
                     sectionId={link.sectionId}
+                    homePath={homePath}
                     className="cursor-pointer text-left transition-opacity hover:opacity-70"
                   >
-                    {link.name}
+                    {content[link.key]}
                   </HomeSectionLink>
                 ) : (
                   <Link
                     href={link.href}
                     className="cursor-pointer transition-opacity hover:opacity-70"
                   >
-                    {link.name}
+                    {content[link.key]}
                   </Link>
                 )}
               </li>
@@ -97,9 +104,7 @@ export default function Footer() {
 
           {/* Copyright */}
           <p className="mt-8 max-w-xs text-sm sm:max-w-sm sm:text-base">
-            © 2025 Soulmate Art. Built with{" "}
-            <FaHeart className="inline h-4 w-4 align-[-2px]" /> by Devsrank
-            Pvt. Ltd. All rights reserved
+            {content.copyright}
           </p>
 
           {/* Social icons */}

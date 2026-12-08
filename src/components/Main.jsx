@@ -1,25 +1,26 @@
-import React from 'react'
 import Hero from './Hero'
+// import Definition from './Definition'
 import Features from './Features'
 import Audience from './Audience'
 import Steps from './Steps'
 import NaturalAudio from './NaturalAudio'
 import Testimonials from './Testimonials'
 import Faq from './Faq'
-import Contact from './Contact'
+import DeferredContact from './DeferredContact'
 
-const Main = () => {
+const Main = ({ content }) => {
   return (
-    <div>
-        <Hero />
-        <Features />
-        <Audience />
-        <Steps />
-        <NaturalAudio /> 
-        <Testimonials />
-        <Faq />
-        <Contact />
-    </div>
+    <>
+        <Hero content={content.hero} />
+        <Features content={content.features} />
+        <Audience content={content.audience} />
+        <Steps content={content.steps} />
+        <NaturalAudio content={content.naturalAudio} />
+        <Testimonials content={content.testimonials} />
+        <Faq content={content.faq} />
+        {/* <Definition content={content.definition} /> */}
+        <DeferredContact content={content.contact} />
+    </>
   )
 }
 

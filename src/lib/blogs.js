@@ -415,12 +415,7 @@ function normalizePost(record, websiteOrigin) {
   };
 }
 
-export async function getBlogPosts() {
-  "use cache: remote";
-
-  cacheLife({ stale: 300, revalidate: 3600, expire: 86400 });
-  cacheTag(BLOG_POSTS_CACHE_TAG);
-
+async function loadBlogPosts() {
   const { endpointUrl, apiKey, websiteOrigin } = getApiConfig();
   const allRecords = [];
   const seenSlugs = new Set();
@@ -531,6 +526,26 @@ export async function getBlogPosts() {
     );
 }
 
+export async function getBlogPostsResult() {
+  "use cache: remote";
+
+  cacheTag(BLOG_POSTS_CACHE_TAG);
+
+  try {
+    const posts = await loadBlogPosts();
+    cacheLife({ stale: 300, revalidate: 3600, expire: 86400 });
+    return { available: true, posts };
+  } catch {
+    cacheLife("seconds");
+    return { available: false, posts: [] };
+  }
+}
+
+export async function getBlogPosts() {
+  const result = await getBlogPostsResult();
+  return result.posts;
+}
+
 export function getBlogPost(posts, slug) {
   return posts.find((post) => post.slug === slug);
 }
@@ -555,10 +570,16 @@ export function getBlogPostSummary(post) {
 export async function getBlogPostPageData(slug) {
   "use cache: remote";
 
-  cacheLife({ stale: 300, revalidate: 3600, expire: 86400 });
   cacheTag(BLOG_POSTS_CACHE_TAG);
 
-  const posts = await getBlogPosts();
+  const result = await getBlogPostsResult();
+  if (!result.available) {
+    cacheLife("seconds");
+    return { unavailable: true };
+  }
+
+  cacheLife({ stale: 300, revalidate: 3600, expire: 86400 });
+  const posts = result.posts;
   const post = getBlogPost(posts, slug);
 
   if (!post) {

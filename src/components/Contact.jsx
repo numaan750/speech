@@ -26,42 +26,36 @@ const details = [
 
 const fields = [
   {
-    label: "Full Name",
     name: "name",
     type: "text",
-    placeholder: "full name...",
     autoComplete: "name",
   },
   {
-    label: "Email",
     name: "email",
     type: "email",
-    placeholder: "email...",
     autoComplete: "email",
   },
   {
-    label: "Phone Number",
     name: "phone",
     type: "tel",
-    placeholder: "xx xxx xxxx...",
     autoComplete: "tel",
   },
 ];
 
 const initialForm = { name: "", email: "", phone: "", message: "" };
 
-async function requestCaptcha() {
+async function requestCaptcha(fallbackError) {
   const response = await fetch("/api/captcha", { cache: "no-store" });
   const result = await response.json();
 
   if (!response.ok) {
-    throw new Error(result.error || "Unable to load the security code.");
+    throw new Error(fallbackError);
   }
 
   return result;
 }
 
-export default function Contact() {
+export default function Contact({ content }) {
   const [form, setForm] = useState(initialForm);
   const [captcha, setCaptcha] = useState(null);
   const [captchaInput, setCaptchaInput] = useState("");
@@ -77,7 +71,7 @@ export default function Contact() {
     const sequence = ++verifySequence.current;
 
     try {
-      const result = await requestCaptcha();
+      const result = await requestCaptcha(content.captchaLoadError);
 
       if (sequence === verifySequence.current) {
         setCaptcha(result);
@@ -85,7 +79,7 @@ export default function Contact() {
     } catch (error) {
       if (sequence === verifySequence.current) {
         setCaptchaError(
-          error.message || "Unable to load the security code. Please try again.",
+          error.message || content.captchaLoadError,
         );
       }
     } finally {
@@ -93,7 +87,7 @@ export default function Contact() {
         setIsLoadingCaptcha(false);
       }
     }
-  }, []);
+  }, [content.captchaLoadError]);
 
   const refreshCaptcha = () => {
     verifySequence.current += 1;
@@ -109,7 +103,7 @@ export default function Contact() {
   useEffect(() => {
     let active = true;
 
-    requestCaptcha()
+    requestCaptcha(content.captchaLoadError)
       .then((result) => {
         if (active) {
           setCaptcha(result);
@@ -118,7 +112,7 @@ export default function Contact() {
       .catch((error) => {
         if (active) {
           setCaptchaError(
-            error.message || "Unable to load the security code. Please try again.",
+            error.message || content.captchaLoadError,
           );
         }
       })
@@ -131,7 +125,7 @@ export default function Contact() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [content.captchaLoadError]);
 
   const handleFieldChange = (event) => {
     const { name, value } = event.target;
@@ -166,16 +160,16 @@ export default function Contact() {
       }
 
       if (!response.ok) {
-        throw new Error(result.error || "Unable to verify the security code.");
+        throw new Error(content.captchaVerifyError);
       }
 
       setCaptchaValid(result.valid);
       if (!result.valid) {
-        setCaptchaError("That code does not match. Please try again.");
+        setCaptchaError(content.captchaMismatch);
       }
     } catch (error) {
       if (sequence === verifySequence.current) {
-        setCaptchaError(error.message || "Unable to verify the security code.");
+        setCaptchaError(error.message || content.captchaVerifyError);
       }
     } finally {
       if (sequence === verifySequence.current) {
@@ -219,7 +213,7 @@ export default function Contact() {
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.error || "Your message could not be sent.");
+        throw new Error(content.submitError);
       }
 
       setStatus({ type: "success" });
@@ -228,7 +222,7 @@ export default function Contact() {
     } catch (error) {
       setStatus({
         type: "error",
-        message: error.message || "Your message could not be sent. Please try again.",
+        message: error.message || content.submitError,
       });
     } finally {
       setIsSubmitting(false);
@@ -236,16 +230,18 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="mycontainer py-16">
+    <section aria-labelledby="contact-heading" className="mycontainer py-16">
       <div className="grid min-w-0 grid-cols-1 items-center gap-10 lg:grid-cols-[40fr_48fr] lg:gap-16">
         {/* Left: content */}
         <div>
-          <h2 className="text-3xl font-extrabold sm:text-4xl lg:text-5xl">
-            Contact Us
+          <h2
+            id="contact-heading"
+            className="text-3xl font-extrabold sm:text-4xl lg:text-5xl"
+          >
+            {content.heading}
           </h2>
           <p className="mt-4 max-w-md text-base sm:text-lg lg:text-xl">
-            We are committed to processing the information in order to contact
-            you and talk about your project.
+            {content.intro}
           </p>
 
           <div className="mt-8 flex flex-col gap-6">
@@ -276,14 +272,13 @@ export default function Contact() {
                 <LuCircleCheck aria-hidden="true" className="h-9 w-9" />
               </span>
               <p className="mt-6 text-sm font-bold uppercase tracking-[0.16em] text-green-700">
-                Message received
+                {content.successLabel}
               </p>
               <h3 className="mt-2 text-2xl font-extrabold sm:text-3xl">
-                Thank you for reaching out
+                {content.successTitle}
               </h3>
               <p className="mt-3 max-w-sm text-base leading-7 text-gray-600">
-                Your message has been sent successfully. We appreciate you
-                contacting Text to Speech.
+                {content.successBody}
               </p>
             </div>
           ) : (
@@ -294,13 +289,13 @@ export default function Contact() {
                 htmlFor={field.name}
                 className="block text-base font-bold sm:text-lg"
               >
-                {field.label}
+                {content.fields[field.name].label}
               </label>
               <input
                 id={field.name}
                 name={field.name}
                 type={field.type}
-                placeholder={field.placeholder}
+                placeholder={content.fields[field.name].placeholder}
                 autoComplete={field.autoComplete}
                 maxLength={
                   field.name === "name"
@@ -323,13 +318,13 @@ export default function Contact() {
               htmlFor="message"
               className="block text-base font-bold sm:text-lg"
             >
-              Message
+              {content.messageLabel}
             </label>
             <textarea
               id="message"
               name="message"
               rows={4}
-              placeholder="message..."
+              placeholder={content.messagePlaceholder}
               maxLength={5000}
               required
               value={form.message}
@@ -343,15 +338,15 @@ export default function Contact() {
               htmlFor="captcha"
               className="block text-base font-bold sm:text-lg"
             >
-              Security check
+              {content.securityLabel}
             </label>
             <p id="captcha-help" className="mt-1 text-sm text-gray-600">
-              Enter the 6-character security code shown above. The code is case-sensitive.
+              {content.securityHelp}
             </p>
             <div className="mt-3 flex w-full min-w-0 flex-nowrap items-center gap-2 rounded-2xl border border-[#FDC425]/50 bg-[#FBFFEE] p-2 sm:gap-3 sm:p-3">
               <div
                 role="img"
-                aria-label="CAPTCHA image with a six-character security code"
+                aria-label={content.captchaAlt}
                 className="h-12 w-[38%] min-w-0 shrink-0 rounded-xl border border-[#FDC425]/35 bg-white bg-contain bg-center bg-no-repeat sm:h-16 sm:w-auto sm:flex-1"
                 style={{
                   backgroundImage: captcha
@@ -363,7 +358,7 @@ export default function Contact() {
                 type="button"
                 onClick={refreshCaptcha}
                 disabled={isLoadingCaptcha}
-                aria-label="Get a new security code"
+                aria-label={content.refreshCaptcha}
                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#FDC425] text-[#8A5A00] transition hover:bg-[#FDC425]/15 disabled:cursor-not-allowed disabled:opacity-50 sm:h-11 sm:w-11"
               >
                 <LuRefreshCw
@@ -384,7 +379,7 @@ export default function Contact() {
                 onChange={handleCaptchaChange}
                 aria-describedby="captcha-help captcha-status"
                 aria-invalid={Boolean(captchaError)}
-                placeholder="Code"
+                placeholder={content.codePlaceholder}
                 className="mt-0 min-w-0 flex-1 rounded-full border border-gray-200 bg-white px-2 py-2 text-sm outline-none focus:border-amber-400 sm:px-5 sm:py-3 sm:text-base"
               />
             </div>
@@ -401,11 +396,11 @@ export default function Contact() {
             >
               {captchaError ||
                 (captchaValid
-                  ? "Security code verified."
+                  ? content.captchaVerified
                   : isVerifyingCaptcha
-                    ? "Checking code..."
+                    ? content.captchaChecking
                     : isLoadingCaptcha
-                      ? "Loading security code..."
+                      ? content.captchaLoading
                       : "")}
             </p>
           </div>
@@ -424,7 +419,7 @@ export default function Contact() {
             disabled={!canSubmit}
             className="rounded-full bg-gradient-to-r from-[#FEC628] to-[#EDAF02] px-8 py-3 text-lg font-bold text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {isSubmitting ? "Sending..." : "Send message"}
+            {isSubmitting ? content.submitting : content.submit}
           </button>
             </>
           )}

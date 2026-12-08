@@ -16,12 +16,17 @@ export function scrollToHomeSection(sectionId) {
   });
 }
 
-export function navigateToHomeSection(sectionId, pathname, router) {
-  if (pathname === "/") {
+export function navigateToHomeSection(
+  sectionId,
+  pathname,
+  router,
+  homePath = "/",
+) {
+  if (pathname === homePath) {
     scrollToHomeSection(sectionId);
     return;
   }
 
   window.sessionStorage.setItem(pendingHomeSectionKey, sectionId);
-  router.push("/", { scroll: false });
+  router.push(homePath, { scroll: false });
 }

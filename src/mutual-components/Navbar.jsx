@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { FaApple, FaBars, FaTimes } from "react-icons/fa";
+import logoImage from "../../public/Text-To-Speech.png";
 import {
   navigateToHomeSection,
   pendingHomeSectionKey,
@@ -12,15 +13,15 @@ import {
 } from "./sectionNavigation";
 
 const navLinks = [
-  { name: "Home", sectionId: "home" },
-  { name: "Features", sectionId: "features" },
-  { name: "About", href: "/about" },
-  { name: "Discover", sectionId: "discover" },
-  { name: "Blog", href: "/blog" },
-  { name: "Contact", sectionId: "contact" },
+  { key: "home", sectionId: "home" },
+  { key: "features", sectionId: "features" },
+  { key: "about", href: "/about" },
+  { key: "discover", sectionId: "discover" },
+  { key: "blog", href: "/blog" },
+  { key: "contact", sectionId: "contact" },
 ];
 
-export default function Navbar() {
+export default function Navbar({ content, homePath = "/" }) {
   const [open, setOpen] = useState(false);
   const [navVisible, setNavVisible] = useState(true);
   const pathname = usePathname();
@@ -73,7 +74,7 @@ export default function Navbar() {
 
   function navigateToSection(sectionId) {
     closeMenu();
-    navigateToHomeSection(sectionId, pathname, router);
+    navigateToHomeSection(sectionId, pathname, router, homePath);
   }
 
   function renderNavLink(link) {
@@ -87,14 +88,14 @@ export default function Navbar() {
           onClick={() => navigateToSection(link.sectionId)}
           className={className}
         >
-          {link.name}
+          {content[link.key]}
         </button>
       );
     }
 
     return (
       <Link href={link.href} onClick={closeMenu} className={className}>
-        {link.name}
+        {content[link.key]}
       </Link>
     );
   }
@@ -111,7 +112,7 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => setOpen((isOpen) => !isOpen)}
-            aria-label={open ? "Close menu" : "Open menu"}
+            aria-label={open ? content.closeMenu : content.openMenu}
             aria-expanded={open}
             aria-controls="mobile-navigation"
             className="cursor-pointer text-[24px] text-[#1E1E1E] xl:hidden"
@@ -126,14 +127,12 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => navigateToSection("home")}
-            aria-label="Leafio home"
+            aria-label={content.logoAlt}
             className="flex cursor-pointer items-center gap-2 text-[14px] sm:text-[16px] font-bold text-[#1E1E1E] min-[480px]:absolute min-[480px]:left-1/2 min-[480px]:-translate-x-1/2 xl:static xl:translate-x-0"
           >
             <Image
-              src="/Text-To-Speech.png"
-              alt="Leafio"
-              width={36}
-              height={36}
+              src={logoImage}
+              alt={content.logoAlt}
               className="h-10 w-auto object-contain"
             />
             <span className="hidden min-[390px]:inline">Text To Speech</span>
@@ -142,7 +141,7 @@ export default function Navbar() {
 
         <ul className="hidden items-center gap-8 text-base font-semibold xl:flex">
           {navLinks.map((link) => (
-            <li key={link.name}>{renderNavLink(link)}</li>
+            <li key={link.key}>{renderNavLink(link)}</li>
           ))}
         </ul>
 
@@ -151,11 +150,11 @@ export default function Navbar() {
             href="https://apps.apple.com/pk/app/text-to-speech-narrova/id6755509921"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Download on the App Store"
+            aria-label={content.appAria}
             className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-[#F9BF1D] to-[#E99B14] px-3 py-2 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-85 min-[400px]:px-5 sm:text-base"
           >
             <FaApple aria-hidden="true" className="text-lg sm:text-xl" />
-            <span>Get The App</span>
+            <span>{content.getApp}</span>
           </a>
         </div>
 
@@ -165,7 +164,7 @@ export default function Navbar() {
             className="absolute left-0 top-full mt-2 flex w-full flex-col gap-4 rounded-2xl border border-[#1E1E1E]/10 bg-[#FFF3C4] p-5 font-semibold shadow-md xl:hidden"
           >
             {navLinks.map((link) => (
-              <li key={link.name}>{renderNavLink(link)}</li>
+              <li key={link.key}>{renderNavLink(link)}</li>
             ))}
           </ul>
         )}

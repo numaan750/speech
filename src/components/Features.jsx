@@ -1,65 +1,45 @@
 import Image from "next/image";
+import scanTextImage from "../../public/home-images/Scan-Text.png";
+import typePasteTextImage from "../../public/home-images/Type-Paste-Text.png";
+import uploadDocumentsImage from "../../public/home-images/Upload-Documents.png";
+import webLinksImage from "../../public/home-images/Web-Links.png";
+import youtubeVideosImage from "../../public/home-images/YouTube-Videos.png";
 
-const features = [
-  {
-    title: "Upload Documents",
-    description:
-      "Upload supported documents & quickly transform written content into natural-sounding audio, making lengthy files easier to enjoy anytime, anywhere.",
-    image: "/home-images/Upload-Documents.png",
-  },
-  {
-    title: "Type & Paste Text",
-    description:
-      "Type your own content or paste existing text, then turn your written words into clear, natural-sounding audio in seconds.",
-    image: "/home-images/Type-Paste-Text.png",
-  },
-  {
-    title: "Web Links",
-    description:
-      "Type your own content or paste existing text, then turn your written words into clear, natural-sounding audio in seconds.",
-    image: "/home-images/Web-Links.png",
-  },
-  {
-    title: "Scan Text",
-    description:
-      "Scan printed pages or images to extract written text, then convert that content into clear audio for easier listening.",
-    image: "/home-images/Scan-Text.png",
-  },
-  {
-    title: "YouTube Videos",
-    description:
-      "Convert supported YouTube videos into audio and listen to tutorials, lessons, and other content whenever watching is not convenient.",
-    image: "/home-images/YouTube-Videos.png",
-  },
+const featureImages = [
+  uploadDocumentsImage,
+  typePasteTextImage,
+  webLinksImage,
+  scanTextImage,
+  youtubeVideosImage,
 ];
 
-export default function Features() {
+export default function Features({ content }) {
   return (
     <section id="features" className="mycontainer py-16">
       {/* Heading */}
       <div className="text-center">
         <h2 className="text-3xl font-extrabold sm:text-4xl lg:text-5xl">
-          One <span className="text-[#FDC425]">Platform</span>, Multiple Ways
-          to Convert
+          {content.headingPrefix}{" "}
+          <span className="text-[#FDC425]">{content.headingHighlight}</span>{" "}
+          {content.headingRest}
         </h2>
         <p className="mx-auto mt-4 max-w-3xl text-base sm:text-lg">
-          Choose how you want to add your text, notes, or documents, and turn
-          your content into natural-sounding audio in just a few steps.
+          {content.intro}
         </p>
       </div>
 
       {/* Cards: 3 upar, 2 neeche center mein */}
       <div className="mt-10 flex flex-wrap justify-center gap-6">
-        {features.map((item) => (
+        {content.items.map((item, index) => (
           <div
             key={item.title}
-            className="flex w-full flex-col items-center rounded-[40px] border-2 border-[#FDC425] p-6 text-center sm:w-[calc(50%-12px)] xl:w-[calc(33.333%-16px)]"
+            className="flex w-full flex-col items-center rounded-[40px] border-2 border-[#FDC425] bg-white p-6 text-center sm:w-[calc(50%-12px)] xl:w-[calc(33.333%-16px)]"
           >
             <Image
-              src={item.image}
-              alt={item.title}
-              width={300}
-              height={200}
+              src={featureImages[index]}
+              alt={item.alt}
+              placeholder="blur"
+              sizes="(min-width: 1280px) 18rem, (min-width: 640px) 40vw, 80vw"
               className="h-48 w-auto object-contain"
             />
             <h3 className="mt-6 text-2xl font-bold">{item.title}</h3>

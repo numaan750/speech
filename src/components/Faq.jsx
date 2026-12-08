@@ -3,53 +3,30 @@
 import { useState } from "react";
 import { LuChevronDown } from "react-icons/lu";
 
-const faqs = [
-  {
-    question: "How do I convert text into speech?",
-    answer:
-      "Add your text, document, web link, or scanned image, choose your preferred voice, and tap convert. Your audio is ready in seconds.",
-  },
-  {
-    question: "What types of files can I use?",
-    answer:
-      "You can upload supported documents, paste your own text, scan printed pages or images, and add supported web links and YouTube videos.",
-  },
-  {
-    question: "How fast can I generate speech?",
-    answer:
-      "Most content is converted into audio within seconds. Longer files may take a little more time depending on their length.",
-  },
-  {
-    question: "How do I save or share the audio?",
-    answer:
-      "Once your audio is generated, you can save it to your device and share it with others whenever you want.",
-  },
-];
-
-export default function Faq() {
+export default function Faq({ content }) {
   // Jo FAQ khula hai uska index. null ka matlab sab band.
-  const [openIndex, setOpenIndex] = useState(null);
+  const [openIndex, setOpenIndex] = useState(0);
 
   const handleToggle = (index) => {
     setOpenIndex(openIndex === index ? null : index);
   };
 
   return (
-    <section className="mycontainer py-16">
+    <section id="faq" className="mycontainer py-16">
       {/* Heading */}
       <div className="text-center">
         <h2 className="text-3xl font-extrabold sm:text-4xl lg:text-5xl">
-          Got Questions? We’ve Got Answers
+          {content.headingPrefix}{" "}
+          <span className="text-[#FDC425]">{content.headingHighlight}</span>
         </h2>
         <p className="mx-auto mt-4 max-w-3xl text-base sm:text-lg">
-          Quick answers about natural AI voices, playback speed control, and
-          turning text into audio.
+          {content.intro}
         </p>
       </div>
 
       {/* FAQ list */}
       <div className="mt-10 flex flex-col gap-4">
-        {faqs.map((faq, index) => {
+        {content.items.map((faq, index) => {
           const isOpen = openIndex === index;
 
           return (

@@ -1,40 +1,15 @@
-const steps = [
-  {
-    number: "01",
-    title: "Add Your Content",
-    description:
-      "Upload documents, paste text, scan images, or add supported web links and YouTube videos to get started.",
-    position: "md:col-start-3",
-  },
-  {
-    number: "02",
-    title: "Choose Your Voice",
-    description:
-      "Explore available voices, select your preferred speaking style, and customize audio settings to match your listening preferences.",
-    position: "md:col-start-1",
-  },
-  {
-    number: "03",
-    title: "Generate & Listen",
-    description:
-      "Convert your content into speech, play your generated audio, and enjoy listening whenever and wherever you want.",
-    position: "md:col-start-3",
-  },
-];
-
-export default function Steps() {
+export default function Steps({ content }) {
   return (
     <section id="discover" className="mycontainer py-16">
       {/* Heading */}
       <div className="text-center">
         <h2 className="text-3xl font-extrabold sm:text-4xl lg:text-5xl">
-          <span className="text-[#FDC425]">Create</span> Audio in Just 3 Simple
-          Steps
+          {content.headingPrefix}{" "}
+          <span className="text-[#FDC425]">{content.headingHighlight}</span>{" "}
+          {content.headingRest}
         </h2>
         <p className="mx-auto mt-4 max-w-3xl text-base sm:text-lg">
-          Turn your content into natural-sounding audio with a simple process.
-          Just add your content, choose your preferred voice, and enjoy
-          listening.
+          {content.intro}
         </p>
       </div>
 
@@ -43,8 +18,9 @@ export default function Steps() {
         {/* Vertical line */}
         <div className="absolute bottom-0 left-6 top-0 w-1.5 -translate-x-1/2 rounded-full bg-[#FDC42529] md:left-1/2" />
 
-        {steps.map((step) => (
+        {content.items.map((step) => (
           <div
+            id={step.id}
             key={step.number}
             className="relative flex items-center gap-6 py-6 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-10 md:py-8"
           >

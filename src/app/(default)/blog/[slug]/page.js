@@ -18,6 +18,14 @@ export async function generateMetadata({ params }) {
 
   try {
     const data = await getBlogPostPageData(slug);
+    if (data?.unavailable) {
+      return {
+        title: "Text To Speech Blog | Listening Tips & Guides",
+        description:
+          "Explore helpful articles about text-to-speech, listening, reading, and audio.",
+      };
+    }
+
     const post = data?.post;
 
     if (!post) {
@@ -147,6 +155,10 @@ async function BlogPostContent({ params }) {
     data = await getBlogPostPageData(slug);
   } catch (error) {
     console.error("Could not load Text To Speech article:", error);
+    return <BlogUnavailable />;
+  }
+
+  if (data?.unavailable) {
     return <BlogUnavailable />;
   }
 
