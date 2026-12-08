@@ -637,6 +637,7 @@ export function getHomeLocale(locale = "master") {
 }
 
 export function createHomeMetadata(content) {
+  const canonicalUrl = new URL(content.path, `${getSiteUrl()}/`).toString();
   const localizedImageMetadata = content.path === "/"
     ? {}
     : {
@@ -668,13 +669,13 @@ export function createHomeMetadata(content) {
     title: content.metadata.title,
     description: content.metadata.description,
     alternates: {
-      canonical: content.path,
+      canonical: canonicalUrl,
       languages: languageAlternates,
     },
     openGraph: {
       title: content.metadata.title,
       description: content.metadata.socialDescription,
-      url: content.path,
+      url: canonicalUrl,
       siteName: "Text To Speech",
       locale: content.ogLocale,
       alternateLocale: [

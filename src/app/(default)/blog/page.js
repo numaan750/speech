@@ -81,7 +81,7 @@ async function BlogListing() {
       <main className="min-h-[60vh] w-full flex-1 bg-[#FBFFEE] pb-16 pt-28 md:pt-32">
         <div className="mycontainer">
           <BlogMessage isError>
-            Please try again later. We are working to restore the blog.
+            Please try again later. blogs are comming soon.
           </BlogMessage>
         </div>
       </main>

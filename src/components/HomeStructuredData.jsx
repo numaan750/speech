@@ -1,14 +1,51 @@
 import { getSiteUrl } from "@/lib/site";
 
-const appStoreUrl =
-  "https://apps.apple.com/pk/app/text-to-speech-narrova/id6755509921";
+const countrySchemaConfig = {
+  master: { countryCode: "US", countryName: "United States", currency: "USD" },
+  us: { countryCode: "US", countryName: "United States", currency: "USD" },
+  uk: { countryCode: "GB", countryName: "United Kingdom", currency: "GBP" },
+  de: { countryCode: "DE", countryName: "Germany", currency: "EUR" },
+  fr: { countryCode: "FR", countryName: "France", currency: "EUR" },
+  ru: { countryCode: "RU", countryName: "Russia", currency: "RUB" },
+  cn: { countryCode: "CN", countryName: "China", currency: "CNY" },
+  br: { countryCode: "BR", countryName: "Brazil", currency: "BRL" },
+  jp: { countryCode: "JP", countryName: "Japan", currency: "JPY" },
+  mx: { countryCode: "MX", countryName: "Mexico", currency: "MXN" },
+  vn: { countryCode: "VN", countryName: "Vietnam", currency: "VND" },
+  it: { countryCode: "IT", countryName: "Italy", currency: "EUR" },
+  sa: { countryCode: "SA", countryName: "Saudi Arabia", currency: "SAR" },
+};
 
 export default function HomeStructuredData({ content }) {
   const siteUrl = getSiteUrl();
   const pageUrl = new URL(content.path, `${siteUrl}/`).toString();
+  const country = countrySchemaConfig[content.key] ?? countrySchemaConfig.master;
+  const appStoreUrl =
+    `https://apps.apple.com/${country.countryCode.toLowerCase()}/app/text-to-speech-narrova/id6755509921`;
+  const areaServed = {
+    "@type": "Country",
+    name: country.countryName,
+  };
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": pageUrl,
+        url: pageUrl,
+        name: content.metadata.title,
+        description: content.metadata.description,
+        inLanguage: content.htmlLang,
+        isPartOf: {
+          "@id": `${siteUrl}/#website`,
+        },
+        about: {
+          "@id": `${pageUrl}#software-application`,
+        },
+        mainEntity: {
+          "@id": `${pageUrl}#software-application`,
+        },
+      },
       {
         "@type": "SoftwareApplication",
         "@id": `${pageUrl}#software-application`,
@@ -17,13 +54,16 @@ export default function HomeStructuredData({ content }) {
         image: `${siteUrl}/home-images/Transform-Text-Into-Speech.png`,
         description: content.hero.description,
         inLanguage: content.htmlLang,
+        countriesSupported: country.countryCode,
+        countryOfOrigin: areaServed,
         operatingSystem: "iOS, iPadOS, macOS, visionOS",
         downloadUrl: appStoreUrl,
         offers: {
           "@type": "Offer",
           price: 0,
-          priceCurrency: "USD",
+          priceCurrency: country.currency,
           url: appStoreUrl,
+          areaServed,
         },
         review: content.testimonials.reviews.map((review) => ({
           "@type": "Review",
@@ -43,6 +83,7 @@ export default function HomeStructuredData({ content }) {
         "@type": "FAQPage",
         "@id": `${pageUrl}#faq`,
         inLanguage: content.htmlLang,
+        contentLocation: areaServed,
         mainEntity: content.faq.items.map((faq) => ({
           "@type": "Question",
           name: faq.question,
@@ -64,6 +105,7 @@ export default function HomeStructuredData({ content }) {
           .join(" "),
         description: content.steps.intro,
         inLanguage: content.htmlLang,
+        contentLocation: areaServed,
         step: content.steps.items.map((step, index) => ({
           "@type": "HowToStep",
           position: index + 1,
