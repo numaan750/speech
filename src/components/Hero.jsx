@@ -1,7 +1,10 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { FaApple } from "react-icons/fa";
 import heroImage from "../../public/home-images/Transform-Text-Into-Speech.png";
+import { scrollToHomeSection } from "../mutual-components/sectionNavigation";
 
 export default function Hero({ content }) {
   return (
@@ -27,12 +30,13 @@ export default function Hero({ content }) {
             <FaApple aria-hidden="true" className="shrink-0 text-lg mt-0.5" />
             <span>{content.primaryCta}</span>
           </Link>
-          <Link
-            href="#discover"
+          <button
+            type="button"
+            onClick={() => scrollToHomeSection("discover")}
             className="rounded-full border border-amber-400 px-6 py-3 font-semibold text-[#FDC425]"
           >
             {content.secondaryCta}
-          </Link>
+          </button>
         </div>
         <p className="mt-3 max-w-md text-xs leading-5 text-gray-600 sm:text-sm">
           {content.availability}
